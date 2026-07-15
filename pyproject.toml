@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chera"
+version = "0.1.0"
+description = "chera (چرا) answers the WHY of your codebase: it rebuilds the story of an AI-built project from git history and coding-agent sessions, and serves it as a local web app."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Mohammad Pooshesh", email = "mohammad.pooshesh@gmail.com" }]
+requires-python = ">=3.10"
+keywords = [
+  "ai",
+  "claude-code",
+  "code-comprehension",
+  "decision-replay",
+  "developer-tools",
+  "digital-twin",
+  "git",
+  "knowledge",
+  "vibe-coding",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Documentation",
+  "Topic :: Software Development :: Version Control :: Git",
+]
+
+[project.urls]
+Homepage = "https://github.com/mohammadpooshesh/chera"
+Repository = "https://github.com/mohammadpooshesh/chera"
+Issues = "https://github.com/mohammadpooshesh/chera/issues"
+Changelog = "https://github.com/mohammadpooshesh/chera/blob/main/CHANGELOG.md"
+
+[project.scripts]
+chera = "chera.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.4", "build", "twine"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+chera = ["web/*.html"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

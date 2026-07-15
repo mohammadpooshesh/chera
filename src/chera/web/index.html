@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chera · the why of your codebase</title>
+<style>
+:root{
+  --bg:#0d1017;--bg2:#131826;--card:#1a2033;--line:#273049;--text:#e6e9f2;--dim:#8b93ab;
+  --accent:#7c6cf0;--accent2:#4cc9f0;--doc:#3ecf8e;--hyp:#f0b429;--unk:#8b93ab;--anom:#ef476f;
+  --active:#3ecf8e;--partial:#f0b429;--dead:#ef476f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:14px;padding:12px 22px;
+  background:linear-gradient(90deg,#151a2b,#101422 60%);border-bottom:1px solid var(--line)}
+.logo{font-size:20px;font-weight:700;letter-spacing:.3px}
+.logo b{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo span{color:var(--dim);font-weight:400;font-size:13px;margin-inline-start:8px}
+#proj{color:var(--dim);font-size:13px;margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--active);box-shadow:0 0 6px var(--active)}
+nav{display:flex;gap:4px;padding:10px 22px 0;border-bottom:1px solid var(--line);background:var(--bg)}
+nav button{background:none;border:none;color:var(--dim);padding:9px 16px;font-size:14px;cursor:pointer;
+  border-radius:8px 8px 0 0;border-bottom:2px solid transparent}
+nav button.on{color:var(--text);border-bottom-color:var(--accent);background:var(--bg2)}
+main{max-width:1060px;margin:0 auto;padding:24px 22px 80px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.era-h{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent2);margin:26px 0 12px}
+.ep-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;cursor:pointer}
+.ep-title{font-weight:600;font-size:16px}
+.ep-date{color:var(--dim);font-size:12.5px}
+.badge{font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid;text-transform:uppercase;letter-spacing:.5px}
+.b-documented{color:var(--doc);border-color:var(--doc)}.b-hypothesis{color:var(--hyp);border-color:var(--hyp)}
+.b-unknown{color:var(--unk);border-color:var(--unk)}.b-anomaly{color:var(--anom);border-color:var(--anom)}
+.conf{height:5px;border-radius:4px;background:var(--line);margin:10px 0 8px;overflow:hidden}
+.conf i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.why{color:var(--text);margin:6px 0}
+.quote{border-inline-start:3px solid var(--accent);padding:6px 12px;margin:8px 0;color:var(--dim);
+  font-size:13.5px;background:var(--bg2);border-radius:0 8px 8px 0}
+.quote code{color:var(--accent2)}
+.meta{color:var(--dim);font-size:12.5px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:11.5px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--dim)}
+details.ev{margin-top:10px}details.ev summary{cursor:pointer;color:var(--accent2);font-size:13px}
+details.ev li{margin-inline-start:20px;font-size:13px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.tile{border-radius:12px;padding:14px;border:1px solid var(--line);cursor:pointer;background:var(--card);transition:transform .1s}
+.tile:hover{transform:translateY(-2px)}
+.tile h3{font-size:15px;margin-bottom:4px}
+.tile .sub{color:var(--dim);font-size:12px}
+.statusbar{display:flex;height:6px;border-radius:4px;overflow:hidden;margin-top:10px;background:var(--line)}
+.statusbar i{display:block;height:100%}
+#panel{position:fixed;top:0;inset-inline-end:0;width:min(430px,92vw);height:100vh;background:var(--bg2);
+  border-inline-start:1px solid var(--line);padding:20px;overflow-y:auto;transform:translateX(105%);transition:transform .18s;z-index:20}
+#panel.open{transform:none}
+#panel .close{float:inline-end;background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer}
+.legend{display:flex;gap:16px;color:var(--dim);font-size:12.5px;margin:10px 0 18px;flex-wrap:wrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.tl-stats{display:flex;gap:22px;color:var(--dim);font-size:13px;margin:12px 0 18px;flex-wrap:wrap}
+.tl-stats b{color:var(--text);font-size:17px;display:block}
+#askform{display:flex;gap:10px;margin-bottom:18px}
+#askq{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);padding:11px 14px;border-radius:10px;font-size:15px}
+#askbtn{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none;padding:0 22px;border-radius:10px;font-size:15px;cursor:pointer}
+.answer{white-space:pre-wrap}
+.notfound{color:var(--hyp)}
+.empty{color:var(--dim);text-align:center;padding:60px 0}
+footer{color:var(--dim);font-size:12px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b>chera</b> چرا<span>the why of your codebase</span></div>
+  <div id="proj"><span class="dot" id="dot"></span><span id="projname">loading…</span></div>
+</header>
+<nav id="tabs">
+  <button data-v="story" class="on">Story</button>
+  <button data-v="twin">Twin</button>
+  <button data-v="time">Time-travel</button>
+  <button data-v="ask">Ask</button>
+</nav>
+<main>
+  <section id="v-story" class="view on"></section>
+  <section id="v-twin" class="view">
+    <div class="legend">
+      <span><i class="sw" style="background:var(--active)"></i>active</span>
+      <span><i class="sw" style="background:var(--partial)"></i>partial</span>
+      <span><i class="sw" style="background:var(--dead)"></i>dead</span>
+      <span>Click a domain to see the decisions behind it.</span>
+    </div>
+    <div class="grid" id="twingrid"></div>
+  </section>
+  <section id="v-time" class="view">
+    <div class="card">
+      <input type="range" id="slider" min="0" max="0" value="0">
+      <div class="tl-stats">
+        <span><b id="t-date">—</b>point in time</span>
+        <span><b id="t-eps">0</b>episodes so far</span>
+        <span><b id="t-commits">0</b>commits so far</span>
+        <span><b id="t-files">0</b>files touched</span>
+      </div>
+    </div>
+    <div id="timelist"></div>
+  </section>
+  <section id="v-ask" class="view">
+    <form id="askform">
+      <input id="askq" placeholder="Why do we use redis? What happened to the old payment flow?" autocomplete="off">
+      <button id="askbtn" type="submit">Ask</button>
+    </form>
+    <div id="askout"></div>
+  </section>
+</main>
+<aside id="panel"><button class="close" onclick="panel.classList.remove('open')">×</button><div id="panelbody"></div></aside>
+<footer>chera runs 100% locally · evidence-first · <span id="gen"></span></footer>
+<script>
+let TWIN=null;
+const $=s=>document.querySelector(s), panel=document.getElementById('panel');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fdate=s=>s?s.slice(0,10):'—';
+
+document.getElementById('tabs').addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===e.target));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  $('#v-'+e.target.dataset.v).classList.add('on');
+});
+
+function whyBlock(why,extra=''){
+  return `<span class="badge b-${esc(why.class)}">${esc(why.class)}</span>${extra}
+  <div class="conf"><i style="width:${why.confidence||0}%"></i></div>
+  <div class="why">${esc(why.text)}</div>
+  ${(why.quotes||[]).slice(0,3).map(q=>`<div class="quote">“${esc(q.text)}” <code>${esc(q.source)}</code></div>`).join('')}`;
+}
+function evidenceBlock(ep,commitsBySha){
+  const items=(ep.commit_shas||[]).slice(0,10).map(sha=>{
+    const c=commitsBySha[sha]||{};
+    return `<li><code>${esc(sha.slice(0,8))}</code> ${esc(c.subject||'')}</li>`;}).join('');
+  const sess=(ep.session_ids||[]).map(s=>`<li>session <code>${esc(s)}</code></li>`).join('');
+  return `<details class="ev"><summary>Evidence · ${ep.commit_shas.length} commits · ${ep.session_ids.length} sessions</summary><ul>${items}${sess}</ul></details>`;
+}
+
+function renderStory(){
+  const byId=Object.fromEntries(TWIN.episodes.map(e=>[e.id,e]));
+  const commitsBySha=Object.fromEntries(TWIN.commits.map(c=>[c.sha,c]));
+  $('#v-story').innerHTML = TWIN.eras.map(era=>`
+    <div class="era-h">${esc(era.title)}</div>
+    ${era.episode_ids.map(id=>{const ep=byId[id];return `
+      <div class="card">
+        <div class="ep-head"><span class="ep-title">${esc(ep.title)}</span>
+          <span class="ep-date">${fdate(ep.start)} → ${fdate(ep.end)} · ${esc(ep.kind)}</span></div>
+        ${whyBlock(ep.why)}
+        ${evidenceBlock(ep,commitsBySha)}
+        <div class="chips">${ep.files.slice(0,8).map(f=>`<span class="chip">${esc(f)}</span>`).join('')}
+          ${ep.files.length>8?`<span class="chip">+${ep.files.length-8} more</span>`:''}</div>
+      </div>`;}).join('')}`).join('') || '<div class="empty">No history yet — make some commits and run <code>chera scan</code>.</div>';
+}
+
+function domainOf(f){return f.includes('/')?f.split('/')[0]:'(root)';}
+function renderTwin(){
+  const domains={};
+  TWIN.decisions.forEach(d=>{(d.files||[]).forEach(f=>{
+    const dom=domainOf(f);domains[dom]=domains[dom]||{files:new Set(),decs:new Set(),status:{active:0,partial:0,dead:0}};
+    domains[dom].files.add(f);domains[dom].decs.add(d.id);});});
+  TWIN.decisions.forEach(d=>{const doms=new Set((d.files||[]).map(domainOf));
+    doms.forEach(dom=>{domains[dom].status[d.status_now]=(domains[dom].status[d.status_now]||0)+1;});});
+  const entries=Object.entries(domains).sort((a,b)=>b[1].files.size-a[1].files.size);
+  $('#twingrid').innerHTML=entries.map(([name,d])=>{
+    const tot=d.status.active+d.status.partial+d.status.dead||1;
+    return `<div class="tile" data-dom="${esc(name)}">
+      <h3>${esc(name)}</h3><div class="sub">${d.files.size} files · ${d.decs.size} decisions</div>
+      <div class="statusbar">
+        <i style="width:${100*d.status.active/tot}%;background:var(--active)"></i>
+        <i style="width:${100*d.status.partial/tot}%;background:var(--partial)"></i>
+        <i style="width:${100*d.status.dead/tot}%;background:var(--dead)"></i></div></div>`;
+  }).join('')||'<div class="empty">Nothing here yet.</div>';
+  $('#twingrid').querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>openDomain(t.dataset.dom)));
+}
+function openDomain(dom){
+  const decs=TWIN.decisions.filter(d=>(d.files||[]).some(f=>domainOf(f)===dom));
+  $('#panelbody').innerHTML=`<h2 style="margin-bottom:12px">${esc(dom)}</h2>`+decs.map(d=>`
+    <div class="card"><div class="ep-head"><span class="ep-title">${esc(d.title)}</span>
+      <span class="badge" style="color:var(--${esc(d.status_now)});border-color:var(--${esc(d.status_now)})">${esc(d.status_now)}</span></div>
+    ${whyBlock(d.why)}
+    <div class="meta">${(d.evidence.commits||[]).slice(0,4).map(c=>`<div><code>${esc(c.sha.slice(0,8))}</code> ${esc(c.subject)}</div>`).join('')}</div>
+    </div>`).join('');
+  panel.classList.add('open');
+}
+
+function renderTime(){
+  const slider=$('#slider');slider.max=Math.max(TWIN.episodes.length,1);slider.value=slider.max;
+  const update=()=>{
+    const n=+slider.value, eps=TWIN.episodes.slice(0,n);
+    const commits=eps.reduce((a,e)=>a+e.commit_shas.length,0);
+    const files=new Set();eps.forEach(e=>e.files.forEach(f=>files.add(f)));
+    $('#t-date').textContent=n?fdate(eps[n-1].end):fdate(TWIN.episodes[0]?.start);
+    $('#t-eps').textContent=n;$('#t-commits').textContent=commits;$('#t-files').textContent=files.size;
+    $('#timelist').innerHTML=eps.slice().reverse().map(ep=>`
+      <div class="card"><div class="ep-head"><span class="ep-title">${esc(ep.title)}</span>
+        <span class="ep-date">${fdate(ep.start)}</span>
+        <span class="badge b-${esc(ep.why.class)}">${esc(ep.why.class)}</span></div>
+      <div class="why">${esc(ep.why.text)}</div></div>`).join('');
+  };
+  slider.oninput=update;update();
+}
+
+$('#askform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const q=$('#askq').value.trim();if(!q)return;
+  $('#askout').innerHTML='<div class="card">thinking…</div>';
+  const res=await fetch('/api/ask?q='+encodeURIComponent(q));
+  const data=await res.json();
+  if(!data.found){$('#askout').innerHTML=`<div class="card notfound">${esc(data.answer)}</div>`;return;}
+  $('#askout').innerHTML=`<div class="card"><div class="answer">${esc(data.answer)}</div></div>`+
+    data.results.map(r=>`<div class="card"><div class="ep-head"><span class="ep-title">${esc(r.title)}</span>
+      <span class="badge" style="color:var(--${esc(r.status_now)});border-color:var(--${esc(r.status_now)})">${esc(r.status_now)}</span></div>
+      ${whyBlock(r.why)}</div>`).join('');
+});
+
+async function boot(){
+  try{
+    const res=await fetch('/api/twin');
+    if(!res.ok)throw new Error('no twin');
+    TWIN=await res.json();
+    $('#projname').textContent=`${TWIN.project.name} · ${TWIN.project.commit_count} commits · ${TWIN.project.session_count} sessions`;
+    $('#gen').textContent=TWIN.generator;
+    renderStory();renderTwin();renderTime();
+  }catch(err){
+    $('#v-story').innerHTML='<div class="empty">Twin not built yet. Run <code>chera scan</code> in your repo, then refresh.</div>';
+  }
+}
+boot();
+// living twin: poll freshness and reload when the twin changes on disk
+let lastScan=null;
+setInterval(async()=>{
+  try{
+    const s=await(await fetch('/api/status')).json();
+    if(s.ready&&lastScan&&s.scanned_at!==lastScan)location.reload();
+    if(s.ready)lastScan=s.scanned_at;
+  }catch(e){}
+},10000);
+</script>
+</body>
+</html>
